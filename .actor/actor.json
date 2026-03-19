@@ -1,0 +1,9 @@
+{
+    "actorSpecification": 1,
+    "name": "prospeo-search",
+    "title": "Prospeo Search Person",
+    "description": "Search Prospeo for leads by headcount range and page range",
+    "version": "0.1",
+    "buildTag": "latest",
+    "dockerfile": "./Dockerfile"
+}

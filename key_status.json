@@ -1,0 +1,266 @@
+{
+  "pk_49186e35a85c0292ba72cc06729e9aca4fde49ea373e82d0ec2a0f0da175eb56": {
+    "status": "day_limit",
+    "email": "davidcarter2@agentrade.dev",
+    "remaining_credits": 45,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:10",
+    "error": "50_req_day_limit"
+  },
+  "pk_e85f192c3f4926d7c0275077dbff4f5ada8e71b9547041082f11c3986f0b7b06": {
+    "status": "day_limit",
+    "email": "jharris@agentrade.dev",
+    "remaining_credits": 62,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:10",
+    "error": "50_req_day_limit"
+  },
+  "pk_10fe3dafd8fb043428c58af3bcf2d46c2a4d34a4d5b0f0c3cc652adeec534bb3": {
+    "status": "day_limit",
+    "email": "mark_young@agentrade.dev",
+    "remaining_credits": 37,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:10",
+    "error": "50_req_day_limit"
+  },
+  "pk_4f3ebbf4e98109ab045a2c080cef1a9121619d40594a3afc89bf875ce03ab156": {
+    "status": "day_limit",
+    "email": "kenneth_thompson@agentrade.dev",
+    "remaining_credits": 51,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:10",
+    "error": "50_req_day_limit"
+  },
+  "pk_a81ddbc144791f3cfa84be3f8fa4b9ff8f069a21987652766ecb06d4c0394502": {
+    "status": "day_limit",
+    "email": "jennifer.robinson@agentrade.dev",
+    "remaining_credits": 52,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:40",
+    "error": "50_req_day_limit"
+  },
+  "pk_bdb4872a383cce183604a32579270320da19aadd6b442bb871869e75ac6d329f": {
+    "status": "day_limit",
+    "email": "roberthernandez6@agentrade.dev",
+    "remaining_credits": 79,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:15",
+    "error": "50_req_day_limit"
+  },
+  "pk_c5863c3119e6b5e864c70f45c132f3d35abf3339470830588be44aa395eabdc6": {
+    "status": "day_limit",
+    "email": "ashleymoore1@agentrade.dev",
+    "remaining_credits": 55,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:10",
+    "error": "50_req_day_limit"
+  },
+  "pk_eb88fa858b4cbdac47badfd8386183a65c9e0e231ddd866fb3c5dacbfdf870e0": {
+    "status": "day_limit",
+    "email": "sharon_perez@agentrade.dev",
+    "remaining_credits": 70,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:15",
+    "error": "50_req_day_limit"
+  },
+  "pk_0226a70e3836bcbf0652cedf3b801257e34f6c40b6d3be16b18d06c6e9e85354": {
+    "status": "day_limit",
+    "email": "gstewart@agentrade.dev",
+    "remaining_credits": 71,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:20",
+    "error": "50_req_day_limit"
+  },
+  "pk_1b4a3384e5ff02b55011836aa793d77577b6184cdb50ed96e5e41e8822086cd5": {
+    "status": "day_limit",
+    "email": "brenda.anderson@agentrade.dev",
+    "remaining_credits": 32,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:46:01",
+    "error": "50_req_day_limit"
+  },
+  "pk_1e70ec4c898a48606af52c9ba8410bfdc16c4e156fd585aa625e84dd0b34e2df": {
+    "status": "day_limit",
+    "email": "nancyturner2@agentrade.dev",
+    "remaining_credits": 49,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:56",
+    "error": "50_req_day_limit"
+  },
+  "pk_3626b78b3456c176b6b92a039e6bf55949a69d34c59818d2b7b87a07173c9849": {
+    "status": "day_limit",
+    "email": "joseph_smith@agentrade.dev",
+    "remaining_credits": 62,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:56",
+    "error": "50_req_day_limit"
+  },
+  "pk_c36d82d27015b4cbf99b67ce21d7d32acb38e7eb50f8b98a10b1fa07b706c67e": {
+    "status": "day_limit",
+    "email": "sharon.lopez@agentrade.dev",
+    "remaining_credits": 56,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:46:16",
+    "error": "50_req_day_limit"
+  },
+  "pk_a9e63e9e62b26a81564563225cea8c7d03c61873cf0b5d32c8b58c180a2def1f": {
+    "status": "day_limit",
+    "email": "ashleyroberts5@agentrade.dev",
+    "remaining_credits": 55,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:46",
+    "error": "50_req_day_limit"
+  },
+  "pk_577e5634dd8b1baf35bb8dbdb4fd0d1cb34df8eb35cd47a94cd2ec84e7b5ce8d": {
+    "status": "day_limit",
+    "email": "williamphillips7@agentrade.dev",
+    "remaining_credits": 55,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:51",
+    "error": "50_req_day_limit"
+  },
+  "pk_4c8a53552808b506f6ab460dcfb810b3abf4293c8c00fa170ec6d96080ed2571": {
+    "status": "day_limit",
+    "email": "joseph.davis@agentrade.dev",
+    "remaining_credits": 54,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:56",
+    "error": "50_req_day_limit"
+  },
+  "pk_35fb256dd3d76768f86b8041859df517b46065680444db71674c8c5ce47ed8c5": {
+    "status": "day_limit",
+    "email": "thomas_jones@agentrade.dev",
+    "remaining_credits": 67,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:45:51",
+    "error": "50_req_day_limit"
+  },
+  "pk_91ddc4453e6c88fc8e9b21b3dd094ce3669e4d39695ced35fc514809f4c46a49": {
+    "status": "day_limit",
+    "email": "gtorres@agentrade.dev",
+    "remaining_credits": 53,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:46:06",
+    "error": "50_req_day_limit"
+  },
+  "pk_ae0f5e10eb8343852652bbda290ed7d7c57ccfac6e1692aa718dd3cd7b1b8763": {
+    "status": "day_limit",
+    "email": "barbara.thompson76@leadsdata.online",
+    "remaining_credits": 60,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:46:21",
+    "error": "50_req_day_limit"
+  },
+  "pk_eccb58253408f333a7dec4303c01d374bd727757dab9e95b12a03d6cc0f7209c": {
+    "status": "day_limit",
+    "email": "jennifer_stewart@leadpoet.shop",
+    "remaining_credits": null,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:46:32",
+    "error": "50_req_day_limit"
+  },
+  "pk_bcfacfc96e75e33099322f9b58eb9195e3816a83b1da9f4f079ab25202dcc795": {
+    "status": "day_limit",
+    "email": "ssanchez@leadsdata.online",
+    "remaining_credits": 55,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:55:43",
+    "error": "50_req_day_limit"
+  },
+  "pk_e6cffc1c70b707318f879b7dac77d070bfd9f38e16820056e13c8074ad321ef1": {
+    "status": "day_limit",
+    "email": "george.johnson65@leadpoet.shop",
+    "remaining_credits": 54,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:55:58",
+    "error": "50_req_day_limit"
+  },
+  "pk_56cfdf7a1765f44580f652e76d1552437cd26d259eb6e99a3290ddfeef942b36": {
+    "status": "day_limit",
+    "email": "scott_scott@gittensor.space",
+    "remaining_credits": 55,
+    "daily_used": 0,
+    "last_checked": "2026-03-18 05:55:38",
+    "error": "50_req_day_limit"
+  },
+  "pk_3cf5be714b57dc2f75c1f9c27eb44ae0eaaa960a3eba954403c92a15ade98c90": {
+    "status": "day_limit",
+    "email": "steven_williams@leadpoet.store",
+    "remaining_credits": 94,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:45:35",
+    "error": "50_req_day_limit"
+  },
+  "pk_613c1986ca820488b4559a931d42002640309915ebd804b4bc672a9fcd3f7ca6": {
+    "status": "day_limit",
+    "email": "samuel.morris@leadsdata.online",
+    "remaining_credits": 93,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:45:36",
+    "error": "50_req_day_limit"
+  },
+  "pk_1e33437111f953290780bb2bc3e488461a58348da1d0be6e8fd9a43f0ce2b17c": {
+    "status": "day_limit",
+    "email": "emily.gonzalez@leadsdata.online",
+    "remaining_credits": 93,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:45:40",
+    "error": "50_req_day_limit"
+  },
+  "pk_733dff4c3ced69f2ad6e2426e6382873bf530f1aee057f2f40185f3d1df14c33": {
+    "status": "day_limit",
+    "email": "scott.perez@leadpoet.shop",
+    "remaining_credits": 94,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:45:34",
+    "error": "50_req_day_limit"
+  },
+  "pk_420d2abd4459fbe5c3b64b7800f29031b360c8f26044a2a116685f52b5135e85": {
+    "status": "day_limit",
+    "email": "kenneth.baker82@leadpoet.shop",
+    "remaining_credits": 96,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:45:36",
+    "error": "50_req_day_limit"
+  },
+  "pk_022b76e3c5017a01be282c926786f14f446cf105143bea1f6ee5c42391e97572": {
+    "status": "day_limit",
+    "email": "angela_stewart@gittensor.space",
+    "remaining_credits": 99,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:48:02",
+    "error": "50_req_day_limit"
+  },
+  "pk_e4ab1d24ddf37157055085b2a1f04c53a8106dcc5fb78925931bdbad5275e4dc": {
+    "status": "day_limit",
+    "email": "jmurphy@gittensor.space",
+    "remaining_credits": 96,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:45:41",
+    "error": "50_req_day_limit"
+  },
+  "pk_b7cbc6d92686fd9dc2ee304b31c2431e27233953a22314a666a19e65718d2a24": {
+    "status": "day_limit",
+    "email": "robert_cook@leadsdata.online",
+    "remaining_credits": 96,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:45:35",
+    "error": "50_req_day_limit"
+  },
+  "pk_f1912acc4589d9242e8b69641a48991093bdf04ebedeeb0b8d471191aa448983": {
+    "status": "day_limit",
+    "email": "sjackson@gittensor.space",
+    "remaining_credits": 95,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:45:36",
+    "error": "50_req_day_limit"
+  },
+  "pk_fb4591f9c6c0034658a30c258c652d7c8b8f5048b03a70b2edbf0a3c522da4ae": {
+    "status": "day_limit",
+    "email": "jason_parker@leadpoet.store",
+    "remaining_credits": 97,
+    "daily_used": null,
+    "last_checked": "2026-03-18 06:46:56",
+    "error": "50_req_day_limit"
+  }
+}
