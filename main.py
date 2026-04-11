@@ -2,7 +2,7 @@
 """Prospeo search-person Apify actor.
 
 1 key = 1 run = 1 sticky residential IP.
-Processes all assigned pages sequentially with 2s delay.
+Processes all assigned pages sequentially with 3.5s delay.
 """
 import asyncio
 import time
@@ -16,7 +16,7 @@ BASE_FILTERS = {
     "person_location_search": {"include": ["United States #US"]},
     "person_department": {"include": ["C-Suite"], "exclude": []},
     "person_contact_details": {"email": ["VERIFIED"], "mobile": [], "operator": "OR"},
-    "company_industry": {"include": ["IT Services and IT Consulting"], "exclude": []},
+    "company_industry": {"include": ["Financial Services"], "exclude": []},
 }
 
 
@@ -25,8 +25,8 @@ async def main():
         inp = await Actor.get_input() or {}
 
         api_key = inp.get("api_key")
-        pages = inp.get("pages", [])  # list of {page, headcount_min, headcount_max, task_id}
-        delay = inp.get("delay", 3.5)  # 3.5s = ~17 req/min (under 20/min limit)
+        pages = inp.get("pages", [])
+        delay = inp.get("delay", 3.5)
 
         if not api_key or not pages:
             Actor.log.error("Missing api_key or pages")
@@ -44,7 +44,6 @@ async def main():
                 groups=["RESIDENTIAL"],
             )
             raw_url = await proxy_config.new_url()
-            # Add session for sticky IP
             proxy_url = raw_url.replace("://auto:", f"://session-{session_id}:")
             if "groups-RESIDENTIAL" in proxy_url and "session-" not in proxy_url.split("groups-RESIDENTIAL")[1][:20]:
                 proxy_url = raw_url.replace("groups-RESIDENTIAL", f"groups-RESIDENTIAL,session-{session_id}")
@@ -88,6 +87,8 @@ async def main():
             hc_min = p["headcount_min"]
             hc_max = p["headcount_max"]
             task_id = p.get("task_id", 0)
+            seniority_include = p.get("seniority_include", [])
+            seniority_exclude = p.get("seniority_exclude", [])
 
             if i > 0:
                 await asyncio.sleep(delay)
@@ -96,6 +97,12 @@ async def main():
                 **BASE_FILTERS,
                 "company_headcount_custom": {"min": hc_min, "max": hc_max},
             }
+
+            # Apply seniority filter if specified
+            if seniority_include:
+                filters["person_seniority"] = {"include": seniority_include, "exclude": []}
+            elif seniority_exclude:
+                filters["person_seniority"] = {"include": [], "exclude": seniority_exclude}
 
             try:
                 resp = requests.post(
@@ -113,19 +120,18 @@ async def main():
                     await Actor.push_data({
                         "task_id": task_id, "page": page,
                         "headcount_min": hc_min, "headcount_max": hc_max,
+                        "seniority_include": seniority_include,
+                        "seniority_exclude": seniority_exclude,
                         "status": "rate_limited", "key": key_short,
                         "lead_count": 0, "leads": [],
                     })
-                    # If 3 consecutive 429s, likely daily limit — stop
                     if rate_limited_count >= 3:
                         Actor.log.error("3 consecutive 429s — daily limit, stopping")
                         break
                     await asyncio.sleep(10)
                     continue
 
-                # Reset counter on success
                 rate_limited_count = 0
-
                 data = resp.json()
 
                 if data.get("error"):
@@ -137,6 +143,8 @@ async def main():
                         await Actor.push_data({
                             "task_id": task_id, "page": page,
                             "headcount_min": hc_min, "headcount_max": hc_max,
+                            "seniority_include": seniority_include,
+                            "seniority_exclude": seniority_exclude,
                             "status": "exhausted", "key": key_short,
                             "lead_count": 0, "leads": [],
                         })
@@ -144,6 +152,8 @@ async def main():
                     await Actor.push_data({
                         "task_id": task_id, "page": page,
                         "headcount_min": hc_min, "headcount_max": hc_max,
+                        "seniority_include": seniority_include,
+                        "seniority_exclude": seniority_exclude,
                         "status": "error", "error": msg, "key": key_short,
                         "lead_count": 0, "leads": [],
                     })
@@ -159,6 +169,8 @@ async def main():
                 await Actor.push_data({
                     "task_id": task_id, "page": page,
                     "headcount_min": hc_min, "headcount_max": hc_max,
+                    "seniority_include": seniority_include,
+                    "seniority_exclude": seniority_exclude,
                     "status": status, "key": key_short,
                     "lead_count": count, "leads": results,
                 })
@@ -180,6 +192,8 @@ async def main():
                 await Actor.push_data({
                     "task_id": task_id, "page": page,
                     "headcount_min": hc_min, "headcount_max": hc_max,
+                    "seniority_include": seniority_include,
+                    "seniority_exclude": seniority_exclude,
                     "status": "exception", "error": str(e), "key": key_short,
                     "lead_count": 0, "leads": [],
                 })

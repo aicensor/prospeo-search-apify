@@ -14,18 +14,16 @@ import threading
 import time
 
 KEY_FILE = "/home/prospeo_api_keys.txt"
-STATUS_FILE = "/home/prospeo-search-apify/key_status.json"
+STATUS_FILE = "/home/prospeo-search-apify-fin/key_status.json"
 
 
 class KeyManager:
     def __init__(self):
         self._lock = threading.Lock()
-        self._keys = {}  # key -> {status, email, remaining_credits, daily_used, last_checked, error}
+        self._keys = {}
         self._load()
 
     def _load(self):
-        """Load keys from text file, merge with saved status."""
-        # Load all keys from text file
         raw_keys = {}
         if os.path.exists(KEY_FILE):
             with open(KEY_FILE) as f:
@@ -35,20 +33,17 @@ class KeyManager:
                         continue
                     parts = [p.strip() for p in line.split("|")]
                     if len(parts) >= 3 and parts[-1].startswith("pk_"):
-                        raw_keys[parts[-1]] = parts[0]  # key -> email
+                        raw_keys[parts[-1]] = parts[0]
 
-        # Load saved status if exists
         saved = {}
         if os.path.exists(STATUS_FILE):
             with open(STATUS_FILE) as f:
                 saved = json.load(f)
 
-        # Merge: text file is source of truth for which keys exist
         for key, email in raw_keys.items():
             if key in saved:
                 self._keys[key] = saved[key]
                 self._keys[key]["email"] = email
-                # Reset in_use to available on startup (stale from crashed run)
                 if self._keys[key]["status"] == "in_use":
                     self._keys[key]["status"] = "available"
             else:
@@ -64,12 +59,10 @@ class KeyManager:
         self._save()
 
     def _save(self):
-        """Persist status to disk."""
         with open(STATUS_FILE, "w") as f:
             json.dump(self._keys, f, indent=2)
 
     def take(self, timeout=300):
-        """Take an available key. Blocks until one is free or timeout."""
         deadline = time.time() + timeout
         while time.time() < deadline:
             with self._lock:
@@ -83,7 +76,6 @@ class KeyManager:
 
     def release(self, key, new_status="available", remaining_credits=None,
                 daily_used=None, error=None):
-        """Return a key to the pool with updated status."""
         with self._lock:
             if key in self._keys:
                 self._keys[key]["status"] = new_status
@@ -99,16 +91,13 @@ class KeyManager:
                 self._save()
 
     def mark_day_limit(self, key):
-        """Mark key as hitting daily request limit."""
         self.release(key, new_status="day_limit", error="50_req_day_limit")
 
     def mark_exhausted(self, key, remaining=0):
-        """Mark key as having no credits left."""
         self.release(key, new_status="exhausted",
                      remaining_credits=remaining, error="no_credits")
 
     def reset_day_limits(self):
-        """Reset all day_limit keys back to available (call at start of new day)."""
         with self._lock:
             count = 0
             for key, info in self._keys.items():
@@ -122,7 +111,6 @@ class KeyManager:
             return count
 
     def summary(self):
-        """Return status counts."""
         counts = {"available": 0, "in_use": 0, "day_limit": 0, "exhausted": 0}
         total_credits = 0
         with self._lock:
@@ -133,7 +121,6 @@ class KeyManager:
         return counts, total_credits
 
     def print_status(self):
-        """Print all keys and their status."""
         with self._lock:
             print(f"\n{'Email':<35} {'Status':<12} {'Credits':<10} {'Daily':<8} {'Error'}")
             print("-" * 90)

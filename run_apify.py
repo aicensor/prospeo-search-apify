@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Prospeo search orchestrator.
+"""Prospeo C-Suite search orchestrator.
 
 Architecture: 1 key = 1 Apify run = 1 sticky residential IP.
-Each run processes all pages assigned to that key with 2s delay.
+Each run processes all pages assigned to that key with 3.5s delay.
 All runs launch in parallel.
 
 Workflow:
@@ -29,19 +29,24 @@ APIFY_BASE = "https://api.apify.com/v2"
 HEADERS = {"Authorization": f"Bearer {APIFY_TOKEN}"}
 ACTOR_NAME = "prospeo-search"
 
-TASK_FILE = "/home/prospeo-search-apify/task_list.json"
-RESULT_DIR = "/home/all_search_results_ppsmart"
+TASK_FILE = "/home/prospeo-search-apify-fin/task_list.json"
+RESULT_DIR = "/home/all_search_results_fin"
 LEADS_PER_PAGE = 25
+PAGES_PER_KEY = 20  # ~20 pages x 3.5s = ~70s per run (fast)
 
+# (hc_min, hc_max, est_leads, seniority_include, seniority_exclude)
 HEADCOUNT_RANGES = [
-    (11, 20, 5103),
-    (21, 50, 6083),
-    (51, 100, 3991),
-    (101, 200, 3242),
-    (201, 500, 3262),
-    (501, 1000, 1887),
-    (1001, 2000, 1278),
-    (2001, 5000, 1406),
+    (1, 10, 4801, ["Founder/Owner"], []),
+    (1, 10, 8065, [], ["Founder/Owner"]),
+    (11, 20, 5605, [], []),
+    (21, 50, 7034, [], []),
+    (51, 100, 4745, [], []),
+    (101, 200, 4670, [], []),
+    (201, 500, 5824, [], []),
+    (501, 1000, 3690, [], []),
+    (1001, 2000, 4033, [], []),
+    (2001, 5000, 3632, [], []),
+    (5001, 10000, 2837, [], []),
 ]
 
 
@@ -142,7 +147,7 @@ def run_key_batch(actor_id, key, pages, km):
     resp = api("POST", f"/acts/{actor_id}/runs", json={
         "api_key": key,
         "pages": pages,
-        "delay": 3.5,  # 3.5s = ~17 req/min (under 20/min limit)
+        "delay": 3.5,
     })
     if not resp or not resp.ok:
         return email, key, "run_failed", 0, []
@@ -150,7 +155,6 @@ def run_key_batch(actor_id, key, pages, km):
     run_id = resp.json()["data"]["id"]
     print(f"  [{email}] Run {run_id} — {len(pages)} pages")
 
-    # Poll (timeout = 2s/page * pages + 5min buffer)
     timeout_ticks = max(len(pages) * 2 // 5 + 60, 120)
     for tick in range(timeout_ticks):
         time.sleep(5)
@@ -172,7 +176,6 @@ def run_key_batch(actor_id, key, pages, km):
                 if dr and dr.ok:
                     items = dr.json()
 
-            # Parse results
             summary = None
             page_items = []
             for item in items:
@@ -185,7 +188,6 @@ def run_key_batch(actor_id, key, pages, km):
             key_status = summary.get("key_status", "unknown") if summary else "no_summary"
             remaining = summary.get("remaining_credits") if summary else None
 
-            # Update key manager
             if key_status == "day_limit":
                 km.mark_day_limit(key)
             elif key_status == "exhausted":
@@ -212,9 +214,19 @@ def run_key_batch(actor_id, key, pages, km):
 
 # ── Commands ─────────────────────────────────────────────────────────
 
+def range_key(hc_min, hc_max, sen_inc, sen_exc):
+    """Unique string key for a headcount+seniority combination."""
+    s = f"{hc_min}-{hc_max}"
+    if sen_inc:
+        s += f"_inc_{'_'.join(sen_inc)}"
+    if sen_exc:
+        s += f"_exc_{'_'.join(sen_exc)}"
+    return s
+
+
 def get_done_pages():
     """Scan result files to find which pages are already done."""
-    done = set()  # (headcount_min, headcount_max, page)
+    done = set()
     if not os.path.exists(RESULT_DIR):
         return done
     for fname in os.listdir(RESULT_DIR):
@@ -225,11 +237,13 @@ def get_done_pages():
                 items = json.load(f)
             for item in items:
                 if item.get("status") in ("ok", "empty"):
-                    done.add((
+                    rk = range_key(
                         item.get("headcount_min"),
                         item.get("headcount_max"),
-                        item.get("page"),
-                    ))
+                        item.get("seniority_include", []),
+                        item.get("seniority_exclude", []),
+                    )
+                    done.add((rk, item.get("page")))
         except:
             continue
     return done
@@ -247,7 +261,8 @@ def cmd_generate(args):
 
     # Build full page list
     all_pages = []
-    for hc_min, hc_max, est_leads in HEADCOUNT_RANGES:
+    for hc_min, hc_max, est_leads, sen_inc, sen_exc in HEADCOUNT_RANGES:
+        rk = range_key(hc_min, hc_max, sen_inc, sen_exc)
         if ranges_filter and f"{hc_min}-{hc_max}" not in ranges_filter:
             continue
         total_pages = math.ceil(est_leads / LEADS_PER_PAGE)
@@ -255,7 +270,10 @@ def cmd_generate(args):
             all_pages.append({
                 "headcount_min": hc_min,
                 "headcount_max": hc_max,
+                "seniority_include": sen_inc,
+                "seniority_exclude": sen_exc,
                 "page": page,
+                "range_key": rk,
             })
 
     # If --continue, filter out already-done pages
@@ -263,19 +281,17 @@ def cmd_generate(args):
         done_pages = get_done_pages()
         before = len(all_pages)
         all_pages = [p for p in all_pages
-                     if (p["headcount_min"], p["headcount_max"], p["page"]) not in done_pages]
+                     if (p["range_key"], p["page"]) not in done_pages]
         print(f"Continue mode: {before} total, {before - len(all_pages)} done, "
               f"{len(all_pages)} remaining\n")
 
-    # Distribute pages across keys round-robin, max 50 pages per key (daily limit)
-    DAILY_LIMIT = 48  # 50 minus 2 for pre/post-flight credit checks
+    # Distribute pages across keys round-robin, max PAGES_PER_KEY per key
     tasks = []
     for i, key in enumerate(keys):
         key_pages = [all_pages[j] for j in range(i, len(all_pages), len(keys))]
         if not key_pages:
             continue
-        # Cap at daily limit
-        key_pages = key_pages[:DAILY_LIMIT]
+        key_pages = key_pages[:PAGES_PER_KEY]
         for idx, p in enumerate(key_pages):
             p["task_id"] = len(tasks) * 1000 + idx
         tasks.append({
@@ -298,11 +314,11 @@ def cmd_generate(args):
         print(f"  {t['email']:<35} {n} pages")
     print(f"\n  Total: {total} pages across {len(tasks)} keys")
     per_key = total // len(tasks) if tasks else 0
-    print(f"  Each key: ~{per_key} pages × 3.5s = ~{per_key * 35 // 600} min per run")
+    print(f"  Each key: ~{per_key} pages x 3.5s = ~{per_key * 35 // 600} min per run")
     print(f"  All keys run in parallel → one batch finishes in ~{per_key * 35 // 600} min")
     leftover = len(all_pages) - total
     if leftover > 0:
-        print(f"  NOTE: {leftover} pages not assigned (exceeds daily limit, run again tomorrow)")
+        print(f"  NOTE: {leftover} pages not assigned (exceeds key limit, run again with --continue)")
 
 
 def cmd_keys(args):
@@ -329,7 +345,6 @@ def cmd_run(args):
         print("No pending tasks.")
         return
 
-    # Skip tasks whose key is day_limit or exhausted
     runnable = []
     for t in pending:
         key = t["key"]
@@ -366,7 +381,6 @@ def cmd_run(args):
 
             if key_status == "ok" or leads > 0:
                 task["status"] = "done" if key_status == "ok" else "partial"
-                # Save results (merge with existing)
                 if page_items:
                     rf = os.path.join(RESULT_DIR, f"key_{key[-8:]}.json")
                     existing = []
@@ -379,9 +393,19 @@ def cmd_run(args):
                     existing_keys = set()
                     for e in existing:
                         if "page" in e and "headcount_min" in e:
-                            existing_keys.add((e["page"], e["headcount_min"], e["headcount_max"]))
+                            rk = range_key(
+                                e.get("headcount_min"), e.get("headcount_max"),
+                                e.get("seniority_include", []),
+                                e.get("seniority_exclude", []),
+                            )
+                            existing_keys.add((rk, e["page"]))
                     for item in page_items:
-                        k = (item.get("page"), item.get("headcount_min"), item.get("headcount_max"))
+                        rk = range_key(
+                            item.get("headcount_min"), item.get("headcount_max"),
+                            item.get("seniority_include", []),
+                            item.get("seniority_exclude", []),
+                        )
+                        k = (rk, item.get("page"))
                         if k not in existing_keys:
                             existing.append(item)
                             existing_keys.add(k)
@@ -451,13 +475,16 @@ def cmd_check(args):
             except:
                 continue
 
-    # 3. Page-level analysis per headcount range
+    # 3. Page-level analysis per range
     print("\n=== Page Coverage by Range ===\n")
     by_range = {}
     for item in all_items:
         if item.get("type") == "summary" or "headcount_min" not in item:
             continue
-        rk = f"{item.get('headcount_min', '?')}-{item.get('headcount_max', '?')}"
+        rk = range_key(
+            item.get("headcount_min"), item.get("headcount_max"),
+            item.get("seniority_include", []), item.get("seniority_exclude", []),
+        )
         status = item.get("status", "?")
         page = item.get("page", 0)
         leads = item.get("lead_count", 0)
@@ -469,16 +496,18 @@ def cmd_check(args):
 
     # Expected pages per range
     expected = {}
-    for hc_min, hc_max, est in HEADCOUNT_RANGES:
-        expected[f"{hc_min}-{hc_max}"] = math.ceil(est / LEADS_PER_PAGE)
+    for hc_min, hc_max, est, sen_inc, sen_exc in HEADCOUNT_RANGES:
+        rk = range_key(hc_min, hc_max, sen_inc, sen_exc)
+        expected[rk] = math.ceil(est / LEADS_PER_PAGE)
 
-    print(f"{'Range':<12} {'OK':<6} {'Empty':<6} {'429':<6} {'Err':<6} "
+    print(f"{'Range':<40} {'OK':<6} {'Empty':<6} {'429':<6} {'Err':<6} "
           f"{'Done':<8} {'Expect':<8} {'Leads'}")
-    print("-" * 70)
+    print("-" * 90)
     total_ok = 0
     total_expected = 0
-    for rk in sorted(by_range.keys(), key=lambda x: int(x.split("-")[0])):
-        r = by_range[rk]
+    for rk in sorted(expected.keys()):
+        r = by_range.get(rk, {"ok": [], "empty": [], "rate_limited": [],
+                               "error": [], "exception": [], "leads": 0})
         ok = len(r.get("ok", []))
         empty = len(r.get("empty", []))
         rl = len(r.get("rate_limited", []))
@@ -488,7 +517,7 @@ def cmd_check(args):
         total_ok += done
         if isinstance(exp, int):
             total_expected += exp
-        print(f"  {rk:<10} {ok:<6} {empty:<6} {rl:<6} {err:<6} "
+        print(f"  {rk:<38} {ok:<6} {empty:<6} {rl:<6} {err:<6} "
               f"{done:<8} {exp:<8} {r['leads']}")
 
     print(f"\n  Total pages done: {total_ok} / {total_expected}")
@@ -497,7 +526,7 @@ def cmd_check(args):
     # 4. Find missing pages per range
     print("\n=== Missing Pages ===\n")
     missing_total = 0
-    for rk in sorted(expected.keys(), key=lambda x: int(x.split("-")[0])):
+    for rk in sorted(expected.keys()):
         exp = expected[rk]
         done_pages = set()
         if rk in by_range:
@@ -507,7 +536,6 @@ def cmd_check(args):
         missing = sorted(all_expected - done_pages)
         missing_total += len(missing)
         if missing:
-            # Compress ranges for display
             ranges = []
             start = missing[0]
             end = missing[0]
@@ -518,10 +546,10 @@ def cmd_check(args):
                     ranges.append(f"{start}-{end}" if start != end else str(start))
                     start = end = p
             ranges.append(f"{start}-{end}" if start != end else str(start))
-            print(f"  hc {rk:<10} {len(missing)} missing: {', '.join(ranges[:10])}"
+            print(f"  {rk:<38} {len(missing)} missing: {', '.join(ranges[:10])}"
                   f"{'...' if len(ranges) > 10 else ''}")
         else:
-            print(f"  hc {rk:<10} COMPLETE")
+            print(f"  {rk:<38} COMPLETE")
 
     print(f"\n  Total missing: {missing_total} pages")
 
@@ -565,7 +593,7 @@ def cmd_check(args):
         print(f"  Saved: {out}")
 
     if missing_total:
-        print(f"\n  {missing_total} pages remaining — run again tomorrow with reset keys")
+        print(f"\n  {missing_total} pages remaining — run 'generate --continue' then 'run'")
 
 
 if __name__ == "__main__":
@@ -581,7 +609,7 @@ if __name__ == "__main__":
     keys_p.add_argument("--reset-daily", action="store_true")
 
     run_p = sub.add_parser("run")
-    run_p.add_argument("--parallel", type=int, default=10)
+    run_p.add_argument("--parallel", type=int, default=15)
     run_p.add_argument("--retry", action="store_true")
 
     sub.add_parser("check")
